@@ -9,7 +9,9 @@
 
   const state = {
     products: [],
-    favorites: JSON.parse(localStorage.getItem("userFavorites")) || [],
+    favorites: (JSON.parse(localStorage.getItem("userFavorites")) || []).map(
+      String
+    ),
   };
 
   const init = () => {
@@ -77,13 +79,14 @@
               </div>
               <button class="ins-carousel-arrow next" aria-label="Sonraki ürünler">→</button>
           </div>
-      `;
+        `;
 
     targetElement.before(carouselContainer);
   };
 
   const createProductCardHTML = (product) => {
-    const isFavorite = state.favorites.includes(product.id);
+    const isFavorite = state.favorites.includes(String(product.id));
+
     const hasDiscount =
       product.original_price && product.original_price !== product.price;
     const discount = hasDiscount
@@ -111,10 +114,10 @@
                               ${
                                 hasDiscount
                                   ? `
-                                  <span class="ins-original-price">${formatPrice(
-                                    product.original_price
-                                  )} TL</span>
-                                  <span class="ins-price-discount-badge">%${discount}</span>
+                                <span class="ins-original-price">${formatPrice(
+                                  product.original_price
+                                )} TL</span>
+                                <span class="ins-price-discount-badge">%${discount}</span>
                               `
                                   : ""
                               }
@@ -134,7 +137,7 @@
               </button>
               <button class="ins-add-to-cart-button" aria-label="Sepete ekle">+</button>
           </div>
-      `;
+        `;
   };
 
   const buildCSS = () => {
@@ -175,7 +178,7 @@
           @media(max-width: 1100px) { .ins-product-card { flex-basis: calc(33.333% - 11px); } }
           @media(max-width: 992px) { .ins-carousel-slider-container { overflow-x: auto; } }
           @media(max-width: 768px) { .ins-product-card { flex-basis: calc(50% - 8px); } @media(max-width: 480px) { .ins-carousel-title { font-size: 20px; } }
-      `;
+    `;
     document.head.appendChild(styleSheet);
   };
 
@@ -206,6 +209,7 @@
   const toggleFavorite = (button) => {
     const productId = button.dataset.productId;
     const isFavorited = state.favorites.includes(productId);
+
     if (isFavorited) {
       state.favorites = state.favorites.filter((id) => id !== productId);
     } else {
@@ -251,7 +255,7 @@
     const interval = setInterval(() => {
       if (document.querySelector(selector)) {
         clearInterval(interval);
-        callback();
+        setTimeout(callback, 500);
       }
     }, 100);
     setTimeout(() => clearInterval(interval), 10000);
